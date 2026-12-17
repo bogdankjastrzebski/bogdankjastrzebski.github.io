@@ -3,6 +3,11 @@
 const fs = require("fs");
 const path = require("path");
 
+// A "|" in a title marks an intentional line break in the post heading.
+function plainTitle(t) {
+  return (t || "").split("|").map((x) => x.trim()).join(" ");
+}
+
 function parseFrontMatter(content) {
   const match = content.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) return { frontMatter: {}, content };
@@ -253,7 +258,7 @@ function generatePostHTML(frontMatter, content, relativePathPrefix = "..") {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="${frontMatter.description || ""}">
-  <title>${frontMatter.title} · Bogdan K. Jastrzębski</title>
+  <title>${plainTitle(frontMatter.title)} · Bogdan Jastrzębski</title>
   <link rel="icon" type="image/png" href="${relativePathPrefix}/public/favicon.png">
   <link rel="stylesheet" href="${relativePathPrefix}/styles.css?v=12">
   
@@ -288,7 +293,7 @@ function generatePostHTML(frontMatter, content, relativePathPrefix = "..") {
     <div class="header-inner">
       <a href="${relativePathPrefix}/" class="logo">
         <img src="${relativePathPrefix}/public/avatar.png" alt="avatar">
-        <span>Bogdan K. Jastrzębski</span>
+        <span>Bogdan Jastrzębski</span>
       </a>
       <nav>
         <a href="${relativePathPrefix}/posts.html">Articles</a>
@@ -299,7 +304,7 @@ function generatePostHTML(frontMatter, content, relativePathPrefix = "..") {
   </header>
   <main>
     <article class="post-header">
-      <h1>${frontMatter.title}</h1>
+      <h1>${(frontMatter.title || '').split('|').map((t) => t.trim()).join('<br>')}</h1>
       <div class="meta">
         <span class="date">${frontMatter.date}</span>
         ${tagsHtml}
@@ -310,7 +315,7 @@ function generatePostHTML(frontMatter, content, relativePathPrefix = "..") {
     <div class="post-content">${content}</div>
     <div id="giscus-container"></div>
   </main>
-  <footer><p>© 2025 Bogdan K. Jastrzębski</p></footer>
+  <footer><p>© 2025 Bogdan Jastrzębski</p></footer>
   <script>
     function loadGiscus() {
       const container = document.getElementById('giscus-container');
@@ -409,7 +414,7 @@ files.forEach((file) => {
 
   posts.push({
     slug,
-    title: frontMatter.title || slug,
+    title: plainTitle(frontMatter.title) || slug,
     description: frontMatter.description || "",
     date: frontMatter.date || "",
     tags: frontMatter.tags || [],

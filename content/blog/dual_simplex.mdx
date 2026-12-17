@@ -1,6 +1,6 @@
 ---
 title: "Dual Simplex is Cutting Planes"
-description: "Understanding the Dual Simplex method through the lens of cutting planes and iterative solvers. [WORKLOG]"
+description: "Understanding the Dual Simplex method through the lens of cutting planes and iterative solvers."
 date: "2026-03-19"
 tags: ["optimization", "linear programming", "algorithms"]
 cover: "/dual_simplex.jpg"
@@ -8,28 +8,28 @@ cover: "/dual_simplex.jpg"
 
 ## TL;DR
 
-The Dual Simplex algorithm is rarely taught intuitively. Instead of viewing it as sliding backwards along the edges of an $n$-dimensional polytope, we can rotate our perspective: it is actually a cutting plane algorithm optimizing a piecewise "bowl" (an epigraph). Furthermore, the famous $\mathcal{O}(n^2)$ matrix update that makes the algorithm blindingly fast is mathematically identical to running an iterative solver (like GMRES) that miraculously collapses the search space, finding the exact solution in exactly two steps.
+Dual Simplex is rarely taught intuitively. Instead of seeing it as moving backwards along the edges of an $n$-dimensional polytope, we can see it as a cutting plane algorithm that minimizes a piecewise linear "bowl" (an epigraph). Also, the well-known $\mathcal{O}(n^2)$ matrix update that makes the algorithm fast is the same as running an iterative solver (like GMRES) whose search space collapses, so it finds the exact solution in two steps.
 
-> Dual Simplex is simply cutting planes applied to maximum of hyperplanes.
+> Dual Simplex is cutting planes applied to a maximum of hyperplanes.
 
-## Introduction: The Geometric Rotation
+## Introduction: Changing the Geometric View
 
-The Primal Simplex method is geometrically straightforward: an algorithm traverses the exterior edges of a valid $n$-dimensional polytope from vertex to vertex until it reaches the optimal objective value. Dual Simplex, conversely, initializes outside the feasible region, maintaining a super-optimal state and iterating until feasibility is achieved. 
+Primal Simplex is easy to picture: it moves along the edges of an $n$-dimensional polytope from vertex to vertex until it reaches the optimal value. Dual Simplex, by contrast, starts outside the feasible region with a better-than-optimal value and iterates until it becomes feasible.
 
-This dual approach lacks a standard geometric anchor, but by rotating the problem into an epigraph formulation, the abstraction collapses into a highly tangible physical model.
+This has no standard geometric picture, but if we rewrite the problem as an epigraph, it becomes a simple physical model.
 
-**The Intuition:** Instead of trying to navigate the outside of a fixed 3D shape, imagine we are building a spiky bowl out of intersecting flat sheets of wood to hold up a heavy ball. We stand at the very bottom of this bowl. If we realize one of the sheets we left in the garage actually pokes up through the bottom of our bowl, we bring it in, swap it with one of our current sheets, and the bottom of our bowl is pushed higher.
+**The Intuition:** Instead of moving around the outside of a fixed 3D shape, imagine building a bowl from flat sheets of wood to hold a heavy ball. The ball sits at the bottom of the bowl. If a sheet we left in the garage would poke up through the bottom, we bring it in and swap it for one of the current sheets, and the bottom of the bowl moves up.
 
 ## The Epigraph Formulation
 
 <iframe src="/dual_simplex_viz.html" title="Dual simplex as cutting planes on a max-of-hyperplanes bowl" width="100%" height="720px" loading="lazy" style="border: none; border-radius: 8px;"></iframe>
 
-**Driving the panel.** The blue floor is the current basis: three sheets over $\mathbb{R}^2$, meeting at the ball. The red dashed sheet is the most violating unused constraint, drawn at its own height — so the segment from the ball up to it is exactly the violation $\delta = (C_j x^\star + d_j) - z^\star$. The *Garage* prices every unused sheet at the current coordinates; *bring in* makes it the entering sheet. The *Dual ratio test* card lists the three sheets that could leave, with their multiplier $\lambda_k$ and the rate at which the sheet is being peeled off: click *eject* on anything other than the recommended one and the ball drops through the floor. That failure is not cosmetic — releasing a sheet whose multiplier has not run out leaves the active normals inside a half-plane, and the bundle is unbounded below. `step ▸` performs one pivot; the caption strip narrates check → price → pivot → re-solve.
+**Driving the panel.** The blue floor is the current basis: three sheets over $\mathbb{R}^2$, meeting at the ball. The red dashed sheet is the most violating unused constraint, drawn at its own height, so the segment from the ball up to it is exactly the violation $\delta = (C_j x^\star + d_j) - z^\star$. The *Garage* prices every unused sheet at the current coordinates; *bring in* makes it the entering sheet. The *Dual ratio test* card lists the three sheets that could leave, with their multiplier $\lambda_k$ and the rate at which the sheet is being peeled off: click *eject* on anything other than the recommended one and the ball drops through the floor. This is not just cosmetic: releasing a sheet whose multiplier has not run out leaves the active normals inside a half-plane, and the bundle is unbounded below. `step ▸` performs one pivot; the caption strip narrates check → price → pivot → re-solve.
 
 
 
 
-Formally, a linear program $\max c^T x \text{ s.t. } Ax \le b$ can be reformulated by isolating the objective direction as a minimization of a scalar $z$, bounded below by an envelope of supporting hyperplanes.
+Formally, a linear program $\max c^T x \text{ s.t. } Ax \le b$ can be rewritten as the minimization of a scalar $z$ that is bounded below by an envelope of supporting hyperplanes.
 
 $$
 \begin{equation*}
@@ -37,15 +37,15 @@ $$
 \end{equation*}
 $$
 
-In $\mathbb{R}^n$, an active set of $n+1$ linearly independent constraints defines a unique basic solution $(x^*, z^*)$. If this basis securely bounds the objective vector, it is dual-feasible. The algorithm evaluates the remaining inactive constraints at $x^*$; if a constraint $j$ yields $C_j x^* + d_j > z^*$, the basis is primal-infeasible. A pivot operation swaps constraint $j$ into the basis, ejecting an active constraint determined by a dual ratio test to preserve dual feasibility.
+In $\mathbb{R}^n$, an active set of $n+1$ linearly independent constraints defines a unique basic solution $(x^*, z^*)$. If this basis bounds the objective, it is dual-feasible. The algorithm evaluates the remaining inactive constraints at $x^*$; if a constraint $j$ yields $C_j x^* + d_j > z^*$, the basis is primal-infeasible. A pivot operation swaps constraint $j$ into the basis, ejecting an active constraint determined by a dual ratio test to preserve dual feasibility.
 
-**The Intuition:** We need exactly $n+1$ planes to form a clean point at the bottom of our space. We check the height of all our unused planes exactly at our current coordinates. If an unused plane is higher than our current floor, it means our current "minimum" is fake. We must swap this new, higher plane into our active set of $n+1$, carefully dropping an old plane so that our bowl doesn't completely collapse and drop our ball to negative infinity.
+**The Intuition:** We need exactly $n+1$ planes to form a single lowest point. We check the height of every unused plane at our current coordinates. If an unused plane is higher than our current floor, our current "minimum" is wrong. We swap the higher plane into the active set of $n+1$ and drop one old plane, chosen so that the bowl does not collapse and let the ball fall to negative infinity.
 
-## The Iterative Illusion: Fast Matrix Updates
+## Fast Matrix Updates as an Iterative Solver
 
-> With swapped hyperpalne, we have to resolve the system. Resolve, because if we start from previous solution, the GMRES solves finds minimum of new bundle of hyperplanes in just two steps.
+> After swapping a hyperplane, we have to re-solve the system. If we start from the previous solution, GMRES finds the minimum of the new set of hyperplanes in two steps.
 
-Solving the new linear system $\bar{B}\bar{x} = b$ naively requires a matrix inversion costing $\mathcal{O}(n^3)$ operations. To mitigate this, solvers apply a rank-1 perturbation update.
+Solving the new linear system $\bar{B}\bar{x} = b$ naively requires a matrix inversion costing $\mathcal{O}(n^3)$ operations. To avoid this, solvers use a rank-1 update.
 
 $$
 \begin{equation*}
@@ -53,7 +53,7 @@ $$
 \end{equation*}
 $$
 
-By preconditioning this updated system with the inverse of the previous basis $B^{-1}$, we yield:
+By preconditioning this updated system with the inverse of the previous basis $B^{-1}$, we get:
 
 $$
 \begin{equation*}
@@ -61,9 +61,9 @@ $$
 \end{equation*}
 $$
 
-**The Intuition:** Re-calculating the exact intersection of a thousand planes from scratch every time we swap a single plane is computationally impossible. Instead, we treat the swapped plane as a tiny mathematical "patch" on our old, solved system. 
+**The Intuition:** Recomputing the intersection of a thousand planes from scratch every time we swap one plane is too expensive. Instead, we treat the swap as a small "patch" on the old, solved system.
 
-Let $M = B^{-1}uv^T$. We are solving $(I + M)\bar{x} = x_{old}$. If we apply a Krylov subspace iterative solver (like GMRES) to this system, starting from our previous solution $x_{old}$, the initial residual $r_0$ evaluates to:
+Let $M = B^{-1}uv^T$. We are solving $(I + M)\bar{x} = x_{old}$. If we apply a Krylov subspace iterative solver (like GMRES) to this system, starting from our previous solution $x_{old}$, the initial residual $r_0$ is:
 
 $$
 \begin{equation*}
@@ -71,7 +71,7 @@ r_0 = x_{old} - (I + M)x_{old} = -M x_{old} = -B^{-1}u (v^T x_{old})
 \end{equation*}
 $$
 
-Because $v^T x_{old}$ is an inner product yielding a scalar $\beta$, the residual simplifies to a scaled vector $r_0 = -\beta B^{-1}u$. Generating the next orthogonal direction in the Krylov subspace requires multiplying by $M$:
+Because $v^T x_{old}$ is an inner product, so it is a scalar $\beta$, the residual simplifies to a scaled vector $r_0 = -\beta B^{-1}u$. Generating the next orthogonal direction in the Krylov subspace requires multiplying by $M$:
 
 $$
 \begin{equation*}
@@ -79,9 +79,9 @@ M r_0 = (B^{-1}uv^T)(-\beta B^{-1}u) = -\beta B^{-1}u (v^T B^{-1}u)
 \end{equation*}
 $$
 
-Once again, $(v^T B^{-1}u)$ evaluates to a scalar $\alpha$. Thus, $M r_0 = \alpha r_0$. The residual vector is an eigenvector of the rank-1 update matrix, forcing the Krylov subspace to collapse into a single dimension.
+Again, $(v^T B^{-1}u)$ is a scalar $\alpha$. Thus, $M r_0 = \alpha r_0$. The residual vector is an eigenvector of the rank-1 update matrix, forcing the Krylov subspace to collapse into a single dimension.
 
-**The Intuition:** If we use an iterative solver, it usually bounces around trying to find the answer by exploring different dimensions. But because we only swapped a single plane (a rank-1 update), when the solver tries to look for a second dimension to explore, the math perfectly folds in on itself. It spits out the exact same direction it started with. The solver is trapped on a 1D line. **The panel runs this**: the *Re-solve* card prints the residual bars, the Krylov dimension and the matvec count for the swap you just performed — dimension $1$, two matvecs, residual zero. Hit *generic re-solve* and the same solver is run on a perturbation that is not a single sheet swap: the residuals stop collapsing and the dimension grows, which is what the eigenvector argument predicts.
+**The Intuition:** An iterative solver normally explores new directions one after another. But we only swapped a single plane (a rank-1 update), so when the solver looks for a second direction, it gets the same direction it started with. The solver stays on a 1D line. **The panel runs this**: the *Re-solve* card prints the residual bars, the Krylov dimension and the matvec count for the swap you just performed — dimension $1$, two matvecs, residual zero. Hit *generic re-solve* and the same solver is run on a perturbation that is not a single sheet swap: the residuals stop collapsing and the dimension grows, which is what the eigenvector argument predicts.
 
 Because the solution is constrained to the 1D affine space $\bar{x} = x_{old} + \gamma r_0$, the exact step size $\gamma$ can be solved algebraically:
 
@@ -97,6 +97,6 @@ $$
 \end{equation*}
 $$
 
-This exact sequence flawlessly derives the Sherman-Morrison formula. Because evaluating this requires only matrix-vector multiplications, the intersection of the new basis is found in exactly $\mathcal{O}(n^2)$ time.
+This derives the Sherman-Morrison formula. It needs only matrix-vector multiplications, so the solution for the new basis takes $\mathcal{O}(n^2)$ time.
 
-**The Intuition:** Because we know the answer lives on a simple straight line, we can just jump directly to the end of it. By attempting to "guess" the new intersection iteratively, the math magically collapsed and gave us the absolute perfect answer in just two steps, saving us millions of computer operations.
+**The Intuition:** Because the answer lies on a straight line, we can jump directly to it. Running the iterative solver collapsed to a one-dimensional problem and gave the exact answer in two steps, which saves a huge number of operations.

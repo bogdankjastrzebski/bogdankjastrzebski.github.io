@@ -6,15 +6,15 @@ tags: ["dynamic programming", "combinatorial optimization"]
 cover: "/les_miserables_2d.png"
 ---
 
-> The ultimate power of the techniques we shall explore comes from a profound source: the application of *geometric and algebraic* tools to a *fundamentally discrete problem*.
+> The power of these techniques comes from applying *geometric and algebraic* tools to a *fundamentally discrete problem*.
 
 ## An abstract
 
-The problem of finding the shortest path between two nodes in a graph can be significanlty faster if one would possess a "map": an embedding of nodes in some $k$-dimensional space -- Fig. 1. The embedding can be calculated specifically for this task *from the graph itself,* such that the $A^*$ algorithm will yield *provably shortest path* in the graph. 
+The problem of finding the shortest path between two nodes in a graph can be much faster if you have a "map": an embedding of the nodes in some $k$-dimensional space (Fig. 1). The embedding can be computed *from the graph itself*, and then the $A^*$ algorithm is guaranteed to find the *shortest path*. 
 
 
 <div style="text-align: center;">
-**But how to generalize this way of thinking to other problems?**
+**How can we apply the same idea to other problems?**
 </div>
 
 <figure style="width: 90%; margin: 0 auto;">
@@ -31,21 +31,21 @@ The problem of finding the shortest path between two nodes in a graph can be sig
 </figure>
 
 
-## Going back to the basics
+## Back to basics
 
-At the very beginning of my undergraduate studies, years ago, one of the first ideas that truly captured my attention was dynamic programming. Initially, as is common in computer science courses, it was presented to me as a curious trick: *memoisation applied to a recursive formulation of some problem*. Little did I know back then that there was much more to it than I had initially thought:
+At the start of my undergraduate studies, one of the first ideas that caught my attention was dynamic programming. As in most computer science courses, it was presented as a neat trick: *memoisation applied to a recursive formulation of a problem*. There turned out to be much more to it:
 - in a discrete mathematics course we were taught Dijkstra's algorithm;
 - in an artificial intelligence module, the $A^*$ algorithm;
 - finally, much later, came the linear programming derivation of it as a special strategy for solving the dual problem.
 
-Until recently, I had never had the opportunity to *connect these different views* on dynamic programming properly. Inspired by a friend, I started digging again, looking for something I had missed -- and indeed, I had missed a great deal. Here is the missing piece of the puzzle that no one told me about: the heuristic function for $A^*$ need not be invented out of thin air; it can, in fact, be constructed. Here is how.
+Until recently, I had never *connected these different views* of dynamic programming. A friend inspired me to look again, and I found I had missed a lot. Here is the piece nobody told me about: the heuristic function for $A^*$ does not have to be guessed. It can be constructed. Here is how.
 
 
 ## The Linear-Programming View
 
-The following methodology can be applied to various dynamic programming problems (and possibly many other types of problems in general), but we will explain the methodology on the example of finding the shortest path in an undirected graph, modeled as a directed graph with each undirected edge changed to two directed edges in opposite directions.
+This method applies to many dynamic programming problems, and probably to other kinds of problems too. I will explain it using shortest paths in an undirected graph, modeled as a directed graph in which each undirected edge becomes two directed edges pointing in opposite directions.
 
-To define the shortest path problem in its standard form, we first convert the undirected graph $G = (V, E)$ into a directed graph $G_{dir} = (V, A)$. This is done by replacing each undirected edge in $E$ with a pair of opposing directed arcs (arrows) in $A$.
+To define the shortest path problem in its standard form, we first convert the undirected graph $G = (V, E)$ into a directed graph $G_{dir} = (V, A)$. We replace each undirected edge in $E$ with a pair of opposite directed arcs in $A$.
 
 The problem of finding the shortest path between two nodes $v_\text{start}$ and $v_\text{end}$ is then formulated as a minimum-cost flow problem on this directed graph:
 $$
@@ -117,7 +117,7 @@ $$
 
 ### The Dual Problem (The Triangle Inequality Formulation)
 
-The dual of this problem is particularly elegant and directly relates to the properties of shortest paths. The dual variables, $\pi_{st}$, represent the shortest path distance from vertex $s$ to vertex $t$. There are exactly $|V| \times |V|$ such variables.
+The dual of this problem is simple and closely tied to the properties of shortest paths. The dual variables, $\pi_{st}$, represent the shortest path distance from vertex $s$ to vertex $t$. There are exactly $|V| \times |V|$ such variables.
 
 The problem is to maximize the sum of all shortest path distances, subject to the triangle inequality for every arc in the graph.
 
@@ -135,7 +135,7 @@ The variables in this dual are "shared" across different paths. For a given star
 
 ## The Trick
 
-Perhaps an obvious one, the trick is to provide an approximation to the dual of the problem of finding all shortest paths at once. One could consider a constrained problem where we replace $π$ with its low-dimensional parametric approximation. For the shortest path problem, a natural choice would be a decomposition of $π$ into distances between points in a $k$-dimensional space:
+The trick, which may seem obvious, is to approximate the dual of the all-shortest-paths problem. We replace $π$ with a low-dimensional parametric approximation. For shortest paths, a natural choice is to write $π$ as distances between points in a $k$-dimensional space:
 $$
 \begin{equation*}
 \begin{aligned}
@@ -143,15 +143,15 @@ $$
 \end{aligned}
 \end{equation*}
 $$
-where $U \in \mathbb{R}^{|V| \times k}$, and $U_u$ is a $k$-dimensional "embedding" (in statistical nomenclature) corresponding to the node $u$.
+where $U \in \mathbb{R}^{|V| \times k}$, and $U_u$ is a $k$-dimensional "embedding" (the term used in machine learning) corresponding to the node $u$.
 
-The problem of finding the optimal embedding will be the same problem, but with the additional constraint that $π$ comes from the aforementioned parametric family.
+Finding the best embedding is the same problem, with the extra constraint that $π$ comes from this parametric family.
 
 ### The Parametric Dual Problem (Embedding Formulation)
 
-By substituting the parametric approximation $\pi_{st} = \|U_s - U_t\|$ into the all-pairs dual problem, we obtain a new optimization problem. The goal is no longer to find the $|V| \times |V|$ distance variables, but rather to find the optimal $k$-dimensional embedding for each vertex, represented by the $|V| \times k$ matrix $U$.
+By substituting the parametric approximation $\pi_{st} = \|U_s - U_t\|$ into the all-pairs dual problem, we get a new optimization problem. Instead of finding $|V| \times |V|$ distance variables, we find a $k$-dimensional embedding for each vertex, stored in the $|V| \times k$ matrix $U$.
 
-To make it clear that this is a constrained version of the original problem, we can write it by optimizing over both $\pi$ and $U$ simultaneously, with an explicit constraint that forces $\pi$ to be generated from the embedding:
+To show that this is a constrained version of the original problem, we can optimize over $\pi$ and $U$ together, with an explicit constraint that $\pi$ is generated from the embedding:
 
 $$
 \begin{equation*}
@@ -164,15 +164,15 @@ $$
 \end{equation*}
 $$
 
-This formulation makes it obvious that we are solving the exact same problem as before, but with an additional, powerful constraint on the structure of the solution space for $\pi$. Any feasible solution to this problem is also a feasible solution to the original dual, which means the optimal value of this problem provides a **lower bound** on the optimal value of the original all-pairs dual.
+This is the same problem as before, with an extra constraint on the form of $\pi$. Any feasible solution to this problem is also a feasible solution to the original dual, so the optimal value of this problem is a **lower bound** on the optimal value of the original all-pairs dual.
 
-*It is important to note that this new formulation is no longer a linear program.* The Euclidean norm $\| \cdot \|$ in the new constraint makes the problem non-linear and non-convex, resulting in a significantly more complex optimization problem to solve.
+*It is important to note that this new formulation is no longer a linear program.* The Euclidean norm $\| \cdot \|$ in the constraint makes the problem non-linear and non-convex, so it is much harder to solve.
 
 ### $A^*$ Search
 
-Once the optimization problem is solved to find the optimal embeddings $U$, the resulting distance function $\overline{\pi}_{st} = \|U_s - U_t\|$ serves as a high-quality heuristic for shortest path algorithms.
+Once the optimization problem is solved to find the optimal embeddings $U$, the resulting distance function $\overline{\pi}_{st} = \|U_s - U_t\|$ is a good heuristic for shortest path algorithms.
 
-This is because the solution is guaranteed to be an **admissible heuristic,** meaning it never overestimates the true distance:
+It is guaranteed to be an **admissible heuristic**, meaning it never overestimates the true distance:
 $$
 \begin{equation*}
     \forall s, t \in V \to \overline{\pi}^*_{s,t} \le \pi^*_{s,t}
@@ -180,13 +180,13 @@ $$
 $$
 Here, $\pi^*_{s,t}$ is the true shortest path distance (the optimal solution to the original dual problem), and $\overline{\pi}^*_{s,t}$ is the optimal distance found from the more constrained parametric version.
 
-When using the A* search algorithm to find the path from a start node $s$ to a goal node $t$, we need a heuristic function, $h(v)$, which estimates the cost from any node $v$ to the goal $t$. We can define our heuristic as $h(v) = \overline{\pi}_{vt}$. This heuristic has two crucial properties that guarantee A* will find the optimal path:
+When using the A* search algorithm to find the path from a start node $s$ to a goal node $t$, we need a heuristic function, $h(v)$, which estimates the cost from any node $v$ to the goal $t$. We can define our heuristic as $h(v) = \overline{\pi}_{vt}$. This heuristic has two properties that guarantee A* finds the optimal path:
 
-1.  **Admissibility (It Never Overestimates):** The solution space for $\overline{\pi}$ is a restricted subset of the solution space for the true shortest path distances $\pi$. Because we are maximizing over a smaller space, the optimal value must be less than or equal to the true optimum. This means $\overline{\pi}_{vt} \le \pi_{vt}$ (the true shortest path distance), so the heuristic never overestimates the cost. This makes it **admissible**.
+1.  **Admissibility (It Never Overestimates):** The solution space for $\overline{\pi}$ is a restricted subset of the solution space for the true shortest path distances $\pi$. Because we maximize over a smaller space, the optimal value cannot exceed the true optimum. So $\overline{\pi}_{vt} \le \pi_{vt}$ (the true shortest path distance), and the heuristic never overestimates the cost. This makes it **admissible**.
 
-2.  **Consistency (The Triangle Inequality):** The constraints of our optimization problem, $\overline{\pi}_{sv} \le \overline{\pi}_{su} + w_{uv}$, are a form of the triangle inequality. This property directly ensures that the heuristic is **consistent**. A consistent heuristic is always admissible and helps A* run more efficiently by avoiding the need to re-examine nodes.
+2.  **Consistency (The Triangle Inequality):** The constraints of our optimization problem, $\overline{\pi}_{sv} \le \overline{\pi}_{su} + w_{uv}$, are a form of the triangle inequality. This makes the heuristic **consistent**. A consistent heuristic is always admissible, and it lets A* run efficiently because nodes never need to be re-examined.
 
-By solving for $\overline{\pi}$, we are pre-calculating a globally consistent set of distance estimates. This provides a powerful, informed heuristic that can guide pathfinding algorithms like A* much more effectively than simple heuristics like Manhattan or Euclidean distance alone.
+By solving for $\overline{\pi}$, we precompute a globally consistent set of distance estimates. This guides A* much better than simple heuristics such as Manhattan or Euclidean distance.
 
 ## An example
 
@@ -207,10 +207,10 @@ By solving for $\overline{\pi}$, we are pre-calculating a globally consistent se
 
 ## Summary
 
-The ultimate power of the techniques comes from a profound source: *the application of geometric and algebraic tools to a fundamentally discrete problem.* The same methodology can be easily applied to different problems:
-1. state the unified-problem: solving all possible problems at once *(the problem could be weighted)*;
-2. dualize the unified-problem;
-3. put additional constraint by making a parametric model of the dual variable;
-4. use the solution to constrained dual problem, in order to obtain *provably correct* solutions to the original problem, via introducing a constraint on the dual variable of the original problem.
+The power of this technique comes from applying *geometric and algebraic tools to a fundamentally discrete problem.* The same method works for other problems:
+1. state a unified problem that solves all instances at once *(it can be weighted)*;
+2. take its dual;
+3. constrain the dual variable with a parametric model;
+4. use the solution of the constrained dual to get *provably correct* solutions to the original problem.
 
 

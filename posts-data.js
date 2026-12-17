@@ -2,7 +2,7 @@ const postsData = [
   {
     "slug": "primal_dual_descent",
     "title": "Primal-Dual is an Active Set Method is Steepest Descent",
-    "description": "In the dual space the primal-dual scheme is an active set method, or simpler: greatest descent. Each iteration solves the dual of the restricted primal for a direction, walks until a constraint binds, recalculates. On the shortest-path polytope this is Dijkstra, on the assignment polytope the Hungarian algorithm. [WORKLOG]",
+    "description": "In the dual space the primal-dual scheme is an active set method, or simpler: greatest descent. Each iteration solves the dual of the restricted primal for a direction, walks until a constraint binds, recalculates. On the shortest-path polytope this is Dijkstra, on the assignment polytope the Hungarian algorithm.",
     "date": "2026-04-20",
     "tags": [
       "optimization",
@@ -14,7 +14,7 @@ const postsData = [
   {
     "slug": "subgradient_minimax",
     "title": "Averaging Subgradients in Min-Max Games",
-    "description": "How running an inner dual-averaging step naturally produces certified epsilon-subgradients for outer minimization. [WORKLOG]",
+    "description": "How running an inner dual-averaging step naturally produces certified epsilon-subgradients for outer minimization.",
     "date": "2026-04-06",
     "tags": [
       "optimization",
@@ -26,7 +26,7 @@ const postsData = [
   {
     "slug": "nesterov",
     "title": "Nesterov Acceleration is Method of Bounding Sequences",
-    "description": "We do not prove Nesterov's momentum method; we derive it by coupling primal descent and dual minorants. [WORKLOG]",
+    "description": "We do not prove Nesterov's momentum method; we derive it by coupling primal descent and dual minorants.",
     "date": "2026-04-05",
     "tags": [
       "optimization",
@@ -39,7 +39,7 @@ const postsData = [
   {
     "slug": "dual_simplex",
     "title": "Dual Simplex is Cutting Planes",
-    "description": "Understanding the Dual Simplex method through the lens of cutting planes and iterative solvers. [WORKLOG]",
+    "description": "Understanding the Dual Simplex method through the lens of cutting planes and iterative solvers.",
     "date": "2026-03-19",
     "tags": [
       "optimization",
@@ -61,8 +61,8 @@ const postsData = [
   },
   {
     "slug": "derandomization",
-    "title": "Derandomization-and-the-probabilistic-method",
-    "description": "How some proofs using the probabilistic method can be derandomized. [WORKLOG]",
+    "title": "Derandomization and the Probabilistic Method",
+    "description": "How some proofs using the probabilistic method can be derandomized.",
     "date": "2025-10-01",
     "tags": [
       "derandomization",

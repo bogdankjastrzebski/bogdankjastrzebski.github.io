@@ -1,18 +1,36 @@
 ---
-title: "Derandomization-and-the-probabilistic-method"
-description: "How some proofs using the probabilistic method can be derandomized. [WORKLOG]"
+title: "Derandomization | and the Probabilistic Method"
+description: "How some proofs using the probabilistic method can be derandomized."
 date: "2025-10-01"
 tags: ["derandomization", "probabilistic method"]
 cover: "/derand.svg"
 ---
 
+> From a probabilistic argument that a covering exists, how do we find it without chance?
+
+## Summary
+
+A probabilistic proof says that something exists, but not how to find it. If the proof has some slack, meaning the expected value beats the needed threshold *strictly*, you can often turn it into an algorithm. The whole idea in one line:
+
+<div style="text-align: center;">
+**deterministic problem → probabilistic argument → deterministic algorithm**
+</div>
+
+and how the last step works:
+
+<div style="text-align: center;">
+**strict inequality → shrink the problem → ball of solutions → finite grid search**
+</div>
+
+The slack lets you shrink the problem a little and still have a solution. That solution has a small ball of solutions around it, and a fine enough finite grid must land in the ball. Below, I do this for a covering problem: ten points in the plane and a grid of disks.
+
 ## Introduction
 
-Not long ago, I stumbled upon an interesting piece by [SackVideo](https://www.youtube.com/@ASackVideo): ["If it probably exists, then it does"](https://www.youtube.com/watch?v=UJp4q2D2Nh0), demonstrating an existence proof from geometry: that any ten points in a plane, $p:~\{0, \ldots, 9\} \to \mathbb{R}^2$, can be covered by a grid of non-overlapping unit disks. The argument presented  originally by Naoki Inaba was an application of the probabilistic method, proving that a solution *must* exist without offering any means to find it. It was, in the formal sense, non-constructive.
+Recently I found a video by [SackVideo](https://www.youtube.com/@ASackVideo): ["If it probably exists, then it does"](https://www.youtube.com/watch?v=UJp4q2D2Nh0), that proves a geometry result: any ten points in the plane, $p:~\{0, \ldots, 9\} \to \mathbb{R}^2$, can be covered by a grid of non-overlapping unit disks. The argument, originally by Naoki Inaba, uses the probabilistic method. It proves that a solution *must* exist but gives no way to find it, so it is non-constructive.
 
-Upon reflection, I realised that the proof harboured something deeper. With a minor, almost trivial, alteration, the very logic that guarantees existence could be transformed into a concrete method for actually *constructing* such a covering. This insight -- that a non-constructive proof can so readily yield a constructive one -- is the subject of this post. We shall see how a slender margin of probability becomes the key to finding what we were only told must exist.
+On reflection, I realised that a small change turns the same argument into a method for actually *constructing* such a covering. This post is about that: how a non-constructive proof can yield a constructive one, and how a small margin lets us find something we were only told exists.
 
-## A Proof Through Probability
+## A Proof Using Probability
 
 <center>
 <div>
@@ -105,11 +123,11 @@ Upon reflection, I realised that the proof harboured something deeper. With a mi
 
 
 
-The strategy, as explained in the video on the subject, does not seek to build a solution but rather to prove that a solution is, in a sense, unavoidable. It asks not "Where should we place the disks?" but "What are the chances that a random placement succeeds?"
+The video's strategy is not to build a solution but to show that one must exist. It does not ask "Where should we place the disks?" It asks "What is the chance that a random placement works?"
 
-To formalise this notion of a random placement, let us adopt a more constructive narrative. We begin with a single, fundamental building block of the hexagonal pattern: an equilateral triangle, $T$, with side length $2R$. The random element of our procedure is to select a point, $\mathbf{w}$, chosen uniformly at random from the interior of this triangle. This point $\mathbf{w}$ then serves as the centre of a "seed disk". From this seed, the entire, infinite hexagonal grid of disks, which we shall denote $G_\mathbf{w}$, is constructed deterministically, extending perfectly in all directions.
+To make the random placement precise, start with the basic building block of the hexagonal pattern: an equilateral triangle $T$ with side length $2R$. Pick a point $\mathbf{w}$ uniformly at random inside it. This point is the centre of a "seed disk". The whole infinite hexagonal grid of disks, which I call $G_\mathbf{w}$, is then determined by it.
 
-With the grid's position now tied to this random choice, we can consider the probability that any one of our fixed points, $p_i$, is covered. This probability is simply the known packing density of the hexagonal lattice—the proportion of the plane occupied by the disks. We shall denote this value by $\rho$:
+Now the grid's position depends on this random choice. The probability that a fixed point $p_i$ is covered is the packing density of the hexagonal lattice, which is the fraction of the plane covered by disks. Call it $\rho$:
 
 $$
 \begin{equation*}
@@ -135,7 +153,7 @@ $$
 \end{equation*}
 $$
 
-Here lies the crux of the matter. The *average* number of points covered is strictly greater than 9. If the average outcome is 9.069, it is a logical necessity that at least one outcome must be greater than or equal to this average. Since the number of points covered must be an integer, there must exist at least one specific placement of the grid for which 10 points are covered. And so, existence is proven.
+This is the key step. The *average* number of covered points is strictly greater than 9. At least one outcome must be at least as large as the average, and the number of covered points is an integer, so some placement of the grid covers all 10 points. That proves existence.
 
 
 ## A Constructive Approach: The Derandomization
@@ -258,7 +276,7 @@ Here lies the crux of the matter. The *average* number of points covered is stri
 </div>
 </center>
 
-The probabilistic argument is logically sound and deeply satisfying. Yet, as established, it is incomplete from a constructive standpoint. Happily, the very structure of this proof contains the seeds of its own transformation into a constructive algorithm. The key is the **strict inequality:** the fact that the expected value is not merely 9, but *strictly greater than* 9. This slender margin is our "wiggle room," and it is all we need.
+The probabilistic argument is correct, but it does not construct anything. The proof itself, however, can be turned into an algorithm. The key is the **strict inequality**: the expected value is not just 9 but *strictly greater than* 9. This small margin is our "wiggle room", and it is all we need.
 
 ### The Margin of Safety: Shrinking the Disks
 
@@ -317,7 +335,7 @@ The probabilistic argument is logically sound and deeply satisfying. Yet, as est
 
 
 
-Let us revisit the argument, but with a slight modification. Suppose we shrink the radius of every disk in our grid by a minuscule amount, $\varepsilon > 0$. The new radius is $R-\varepsilon$. The probability of covering a single point is now slightly smaller, scaled by the ratio of the new disk's area to the old:
+Let us repeat the argument with a small change. Shrink the radius of every disk by a small amount $\varepsilon > 0$. The new radius is $R-\varepsilon$. The probability of covering a single point is now slightly smaller, by the ratio of the new disk's area to the old one's:
 
 $$
 \begin{equation*}
@@ -325,7 +343,7 @@ p_\varepsilon = \rho \frac{\pi(R-\varepsilon)^2}{\pi R^2} = \rho \left(1 - \frac
 \end{equation*}
 $$
 
-The new expected number of covered points is $10 p_\varepsilon$. For the argument to hold, this must still be strictly greater than 9. We must show that a positive $\varepsilon$ exists that satisfies:
+The new expected number of covered points is $10 p_\varepsilon$. For the argument to still work, this must be strictly greater than 9. We need to show that some positive $\varepsilon$ satisfies:
 
 $$
 \begin{equation*}
@@ -347,11 +365,11 @@ $$
 \end{equation*}
 $$
 
-Since $10 \rho \approx 9.069 > 9$, the term $\frac{9}{10 \rho}$ is strictly less than 1. This guarantees that the upper bound for $\varepsilon$ is a positive real number. Thus, for any sufficiently small $\varepsilon$, there must exist a grid placement that covers all ten points even with these slightly smaller disks.
+Since $10 \rho \approx 9.069 > 9$, $\frac{9}{10 \rho}$ is strictly less than 1, so the upper bound for $\varepsilon$ is positive. Hence for any small enough $\varepsilon$, some grid placement covers all ten points even with the smaller disks.
 
 ### The Ball of Solutions
 
-This is a profoundly important step. A grid placement is uniquely defined by a translation vector $v \in T$. Let $v_0$ be a vector defining a placement that covers all points with disks of radius $R-\varepsilon$. This implies that for each point $p_i$, we can identify a corresponding center $c_i \in C$ from the reference grid such that:
+This step is important. A grid placement is uniquely defined by a translation vector $v \in T$. Let $v_0$ be a vector defining a placement that covers all points with disks of radius $R-\varepsilon$. So for each point $p_i$ there is a center $c_i \in C$ in the reference grid such that:
 
 $$
 \begin{equation*}
@@ -359,9 +377,9 @@ $$
 \end{equation*}
 $$
 
-This inequality signifies a *safety margin.* Each point is at least a distance of $\varepsilon$ from the boundary of its corresponding disk of the original size, $R$.
+This inequality is a *safety margin*: each point is at least $\varepsilon$ away from the boundary of its disk of the original size $R$.
 
-Now, imagine we perturb this grid slightly, shifting it by a vector $\delta$ where the magnitude $\|\delta\| < \varepsilon$. Let the new placement be $v' = v_0 + \delta$. By the triangle inequality:
+Now shift the grid slightly, by a vector $\delta$ with $\|\delta\| < \varepsilon$. Let the new placement be $v' = v_0 + \delta$. By the triangle inequality:
 
 $$
 \begin{equation*}
@@ -369,7 +387,7 @@ $$
 \end{equation*}
 $$
 
-Substituting our known bounds:
+Substituting the known bounds:
 
 $$
 \begin{equation*}
@@ -377,7 +395,7 @@ $$
 \end{equation*}
 $$
 
-This proves that any placement vector $v'$ within the open ball of radius $\varepsilon$ centered at $v_0$ is also a valid solution. The set of all solutions, $\mathcal{S}$, therefore contains a continuous, open **ball of solutions**, $B(v_0, \varepsilon) \subset \mathcal{S}$.
+So any placement vector $v'$ in the open ball of radius $\varepsilon$ around $v_0$ is also a solution. The set of all solutions, $\mathcal{S}$, therefore contains an open **ball of solutions**, $B(v_0, \varepsilon) \subset \mathcal{S}$.
 
 ### The Finite Search: From Infinity to a Grid
 
@@ -456,13 +474,13 @@ This proves that any placement vector $v'$ within the open ball of radius $\vare
 </div>
 </center>
 
-The knowledge that a solution must exist within a ball of a known, calculable radius $\varepsilon$ transforms the problem entirely. We no longer face a search across an infinite continuum. The space of all unique placements, the compact fundamental domain $T$, can now be searched exhaustively.
+We now know that a solution exists inside a ball of known radius $\varepsilon$. This changes the problem: we no longer search an infinite continuum. The space of all distinct placements, the compact fundamental domain $T$, can be searched exhaustively.
 
-Our constructive algorithm is now clear:
+The algorithm is:
 
-1. Calculate the required precision, $\varepsilon = R \left(1 - \sqrt{9/(10\rho)}\right)$.
+1. Compute the required precision, $\varepsilon = R \left(1 - \sqrt{9/(10\rho)}\right)$.
 
-2. Construct a finite set of test points $v : [N] \to T, N \in \mathbb{N}$, which forms an $\varepsilon$-net of $T$:
+2. Build a finite set of test points $v : [N] \to T, N \in \mathbb{N}$, which forms an $\varepsilon$-net of $T$:
 
 $$
 \begin{equation*}
@@ -470,15 +488,19 @@ $$
 \end{equation*}
 $$
 
-3. For each $v_k \in V_{test}$, deterministically check if the grid defined by $v_k$ covers all ten points.
+3. For each $v_k$, check whether the grid defined by $v_k$ covers all ten points.
 
-Since we have proven that a solution ball $B(v_0, \varepsilon)$ must exist somewhere in $T$, it is a certainty that at least one of our test points, $v_k$, will lie inside it. The algorithm is therefore guaranteed to find a solution in a finite number of steps.
+We proved that a solution ball $B(v_0, \varepsilon)$ exists somewhere in $T$, so at least one test point $v_k$ lies inside it. The algorithm therefore finds a solution in a finite number of steps.
 
 ## Discussion
 
-This simple instance illustrates well a more general principle. The "wiggle room" afforded by strict inequalities in probabilistic arguments is often the key to their derandomization. What begins as an elegant proof of existence becomes a blueprint for a concrete method of discovery.
+The general principle is that **slack in a probabilistic argument can be spent on robustness**. The strict inequality ($10\rho > 9$) means a solution survives a small perturbation. A solution that survives perturbation can't be missed by a fine enough finite search. So existence plus slack gives an algorithm.
 
-From the perspective of formal logic and constructive mathematics (as one might practise in systems like Agda), this process has a deep significance. One can first prove that checking for a solution within our finite $\varepsilon$-net is a *decidable* problem. Then, one can use the classical, non-constructive proof as a lemma which shows that the "no solution found" branch of our algorithm is impossible. By the principle of *ex falso quodlibet* (from a contradiction, anything follows), this logical absurdity allows a constructive system to formally accept that the algorithm must terminate in the "solution found" branch. The non-constructive argument, therefore, acts as a certificate that our deterministic search will not fail.
+Two caveats. The search is finite but can be large: the number of test points grows like $1/\varepsilon^2$, and here $\varepsilon$ is tiny because $10\rho$ is only just above 9. This is a proof that a search works, not a fast algorithm. And the argument needs the slack. If the expected value were exactly 9, the probabilistic argument would prove nothing and the method would not apply.
+
+For the same reason the technique is general: whenever the probabilistic method gives a strict margin and the solution space is continuous or can be perturbed, you can try the same three steps.
+
+In constructive mathematics (for example in a system like Agda), this works as follows. First prove that checking for a solution in the finite $\varepsilon$-net is *decidable*. Then use the classical, non-constructive proof as a lemma showing that the "no solution found" branch is impossible. By *ex falso quodlibet* (from a contradiction, anything follows), the system can accept that the algorithm ends in the "solution found" branch. The non-constructive argument acts as a certificate that the search will succeed.
 
 
 ## References
@@ -490,6 +512,19 @@ From the perspective of formal logic and constructive mathematics (as one might 
     height="315"
     src="https://www.youtube.com/embed/UJp4q2D2Nh0"
     title="If it probably exists, then it does"
+    frameborder="0"
+    allowfullscreen
+>
+</iframe>
+</center>
+
+* newest video of 3Blue1Brown ([link](https://www.youtube.com/watch?v=j2OwxOGwadU)):
+<center>
+<iframe
+    width="560"
+    height="315"
+    src="https://www.youtube.com/embed/j2OwxOGwadU"
+    title="3Blue1Brown"
     frameborder="0"
     allowfullscreen
 >
